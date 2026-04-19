@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Lección 15 – Sistema de Ecuaciones Lineales 2x2 | Colegio Escolaris</title>
+    <meta name="description"
+        content="Guía didáctica interactiva de Matemáticas - Lección 15: Sistema de Ecuaciones Lineales 2x2 para Tercero Básico">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        :root {
+            --naranja: #db6015;
+            --amarillo: #f7be00;
+            --azul: #244b5a;
+            --rojo: #993921;
+            --bg: #f0f8ff;
+            --blanco: #fff;
+            --sombra: 0 8px 32px rgba(36, 75, 90, .12)
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw
+        }
+
+        .pres {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 40px 80px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .5s, transform .5s;
+            transform: translateX(60px);
+            overflow-y: auto
+        }
+
+        .slide::before,
+        .slide::after {
+            content: '';
+            flex: 1 1 auto;
+            min-height: 20px
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0)
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            transform: translateX(-60px)
+        }
+
+        .slide.exit-right {
+            opacity: 0;
+            transform: translateX(60px)
+        }
+
+        .nav-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            background: var(--azul);
+            color: #fff;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+            transition: all .3s
+        }
+
+        .nav-arrow:hover {
+            background: var(--naranja);
+            transform: translateY(-50%) scale(1.12)
+        }
+
+        .nav-arrow:active {
+            transform: translateY(-50%) scale(.95)
+        }
+
+        .nav-left {
+            left: 18px
+        }
+
+        .nav-right {
+            right: 18px
+        }
+
+        .nav-arrow:disabled {
+            opacity: .3;
+            cursor: default;
+            transform: translateY(-50%)
+        }
+
+        .nav-arrow:disabled:hover {
+            background: var(--azul);
+            transform: translateY(-50%)
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--naranja), var(--amarillo));
+            transition: width .4s;
+            z-index: 100;
+            border-radius: 0 3px 0 0
+        }
+
+        .slide-num {
+            position: fixed;
+            bottom: 14px;
+            right: 24px;
+            font-size: 13px;
+            color: var(--azul);
+            opacity: .7;
+            z-index: 100
+        }
+
+        h1 {
+            font-size: 2.4em;
+            font-weight: 700;
+            color: var(--azul);
+            margin-bottom: 16px;
+            text-align: center;
+            line-height: 1.2
+        }
+
+        h2 {
+            font-size: 1.7em;
+            font-weight: 700;
+            color: var(--azul);
+            margin-bottom: 14px;
+            text-align: center
+        }
+
+        h3 {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--naranja);
+            margin-bottom: 10px
+        }
+
+        p,
+        .desc {
+            font-size: 1.1em;
+            color: #333;
+            text-align: center;
+            line-height: 1.6;
+            max-width: 700px
+        }
+
+        .card {
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 36px 40px;
+            box-shadow: var(--sombra);
+            max-width: 780px;
+            width: 100%
+        }
+
+        .hl-orange {
+            background: linear-gradient(135deg, var(--naranja), var(--rojo));
+            color: #fff;
+            padding: 18px 32px;
+            border-radius: 14px;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-align: center;
+            margin: 16px auto;
+            max-width: 550px;
+            box-shadow: 0 4px 20px rgba(219, 96, 21, .3)
+        }
+
+        .hl-blue {
+            background: linear-gradient(135deg, var(--azul), #1a6b8a);
+            color: #fff;
+            padding: 18px 32px;
+            border-radius: 14px;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-align: center;
+            margin: 16px auto;
+            max-width: 550px
+        }
+
+        .obj-list {
+            list-style: none;
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto
+        }
+
+        .obj-list li {
+            padding: 12px 18px;
+            margin: 8px 0;
+            background: var(--bg);
+            border-left: 5px solid var(--naranja);
+            border-radius: 0 12px 12px 0;
+            font-size: 1.05em;
+            color: var(--azul);
+            transition: transform .2s
+        }
+
+        .obj-list li:hover {
+            transform: translateX(6px)
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--amarillo);
+            color: var(--azul);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: .85em;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .emoji-big {
+            font-size: 3em;
+            margin-bottom: 12px;
+            display: block;
+            text-align: center
+        }
+
+        .anim-float {
+            animation: floaty 3s ease-in-out infinite
+        }
+
+        @keyframes floaty {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-8px)
+            }
+        }
+
+        .anim-pulse {
+            animation: pulse 2s ease-in-out infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.04)
+            }
+        }
+
+        .example-box {
+            background: var(--bg);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin: 10px auto;
+            max-width: 600px;
+            text-align: left
+        }
+
+        .example-box .ex-label {
+            font-weight: 700;
+            color: var(--naranja);
+            margin-bottom: 6px;
+            font-size: 1em
+        }
+
+        /* Sistemas de ecuaciones */
+        .system-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.3em;
+            color: var(--azul);
+            margin: 16px auto;
+            background: var(--bg);
+            padding: 14px 24px;
+            border-radius: 12px;
+            border-left: 5px solid var(--naranja);
+            max-width: fit-content;
+        }
+
+        .system-brace {
+            font-size: 2.5em;
+            font-weight: lighter;
+            margin-right: 10px;
+            color: var(--azul);
+        }
+
+        .system-eqs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .system-eq {
+            text-align: left;
+            font-weight: bold;
+        }
+
+        /* Procedimientos paso a paso */
+        .step-container {
+            margin-bottom: 16px;
+            padding: 14px 20px;
+            background: var(--bg);
+            border-radius: 12px;
+            border-left: 4px solid var(--amarillo);
+        }
+
+        .step-title {
+            font-weight: 700;
+            color: var(--naranja);
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .step-eq {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.25em;
+            font-weight: bold;
+            color: var(--azul);
+            text-align: center;
+        }
+
+        .final-solution {
+            display: inline-block;
+            background: #e6f9ee;
+            /* Light green tint */
+            border: 2px solid #2d8659;
+            color: #1a6b3a;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Cartesian Plane layout container */
+        .svg-container {
+            display: flex;
+            justify-content: center;
+            margin: 16px auto;
+        }
+
+        /* Actividades / Quizzes */
+        .qbox {
+            max-width: 650px;
+            width: 100%
+        }
+
+        .q-item {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: 14px
+        }
+
+        .q-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--azul);
+            margin-bottom: 12px;
+            text-align: center
+        }
+
+        .q-opts {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .q-btn {
+            background: var(--blanco);
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all .3s;
+            text-align: left;
+            font-family: inherit
+        }
+
+        .q-btn:hover:not(:disabled) {
+            border-color: var(--naranja);
+            background: #fff8f0
+        }
+
+        .q-btn.ok {
+            background: #e6f9ee;
+            border-color: #2d8659;
+            color: #2d8659;
+            font-weight: 600
+        }
+
+        .q-btn.no {
+            background: #fde8e8;
+            border-color: var(--rojo);
+            color: var(--rojo)
+        }
+
+        .q-fb {
+            margin-top: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: .95em;
+            display: none;
+            text-align: center
+        }
+
+        .q-fb.show {
+            display: block
+        }
+
+        .q-fb.good {
+            background: #e6f9ee;
+            color: #1a6b3a;
+            border: 1px solid #b2e4c8
+        }
+
+        .q-fb.bad {
+            background: #fde8e8;
+            color: var(--rojo);
+            border: 1px solid #f5c2c2
+        }
+
+        .retry {
+            display: none;
+            margin: 10px auto 0;
+            padding: 8px 24px;
+            background: var(--naranja);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: .95em;
+            font-weight: 600;
+            font-family: inherit
+        }
+
+        .retry:hover {
+            background: var(--rojo)
+        }
+
+        .meta-list {
+            list-style: none;
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: left
+        }
+
+        .meta-list li {
+            padding: 14px 18px;
+            margin: 10px 0;
+            background: var(--blanco);
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+            font-size: 1.05em;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .meta-list li .ic {
+            font-size: 1.5em
+        }
+
+        @media(max-width:700px) {
+            .slide {
+                padding: 24px 50px
+            }
+
+            h1 {
+                font-size: 1.6em
+            }
+
+            h2 {
+                font-size: 1.3em
+            }
+
+            .nav-arrow {
+                width: 42px;
+                height: 42px;
+                font-size: 18px
+            }
+
+            .nav-left {
+                left: 6px
+            }
+
+            .nav-right {
+                right: 6px
+            }
+
+            .system-container {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="pres" id="pres">
+
+        <!-- S0: Portada -->
+        <div class="slide active">
+            <div class="card"
+                style="background:linear-gradient(135deg,var(--azul),#1a6b8a);color:#fff;text-align:center;padding:44px">
+                <div class="badge">Matemática · Tercero Básico · Lección 15</div>
+                <h1 style="color:#fff;margin-top:10px">Sistema de Ecuaciones<br>Lineales 2x2</h1>
+                <div class="svg-container anim-float">
+                    <svg width="250" height="250" viewBox="-4 -4 8 8">
+                        <defs>
+                            <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4"
+                                orient="auto-start-reverse">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#fff" />
+                            </marker>
+                        </defs>
+                        <!-- Ejes -->
+                        <line x1="-3.8" y1="0" x2="3.8" y2="0" stroke="#fff" stroke-width="0.1"
+                            marker-end="url(#arrow)" />
+                        <line x1="0" y1="-3.8" x2="0" y2="3.8" stroke="#fff" stroke-width="0.1"
+                            marker-end="url(#arrow)" />
+
+                        <!-- Rectas que se intersectan claramente en (1, -1) -->
+                        <line x1="-3" y1="-3" x2="3" y2="0" stroke="#db6015" stroke-width="0.15" />
+                        <line x1="-2" y1="2" x2="2" y2="-2" stroke="#f7be00" stroke-width="0.15" />
+
+                        <!-- Punto de intersección visual en (1, -1) -->
+                        <circle cx="1" cy="-1" r="0.25" fill="#fff" />
+                    </svg>
+                </div>
+                <p style="color:rgba(255,255,255,.9);font-size:1.15em;margin-top:14px">“Resolver un sistema de
+                    ecuaciones significa encontrar el <strong>punto donde dos rectas se intersectan</strong>.”</p>
+            </div>
+        </div>
+
+        <!-- S1: Objetivos -->
+        <div class="slide">
+            <span class="emoji-big anim-float">🎯</span>
+            <h2>Objetivos de Aprendizaje</h2>
+            <ul class="obj-list">
+                <li>✔ Comprender <strong>qué es un sistema</strong> de ecuaciones.</li>
+                <li>✔ Interpretar <strong>gráficamente</strong> la solución de un sistema.</li>
+                <li>✔ Resolver sistemas de ecuaciones 2×2 usando distintos <strong>métodos algebraicos</strong>.</li>
+            </ul>
+        </div>
+
+        <!-- S2: Conocimientos previos -->
+        <div class="slide">
+            <span class="emoji-big anim-float">🧠</span>
+            <h2>Activación de Conocimientos Previos</h2>
+            <div class="card" style="text-align:left">
+                <h3>Reflexiona:</h3>
+                <ul class="obj-list" style="margin-top:10px">
+                    <li>🔸 ¿Qué representa una <strong>ecuación lineal</strong> en el plano cartesiano?</li>
+                    <li>🔸 ¿Qué sucede cuando <strong>dos rectas se cruzan</strong>?</li>
+                    <li>🔸 ¿Puede haber <strong>más de una solución</strong>?</li>
+                </ul>
+                <p style="text-align:center;margin-top:18px;color:var(--naranja);font-weight:600">¡Repasemos esto antes
+                    de empezar a calcular!</p>
+            </div>
+        </div>
+
+        <!-- S3: Definicion de sistema -->
+        <div class="slide">
+            <span class="emoji-big">🔍</span>
+            <h2>¿Qué es un Sistema de Ecuaciones?</h2>
+            <div class="card">
+                <p style="font-size:1.15em">Un <strong>sistema de ecuaciones</strong> es un conjunto de dos o más
+                    ecuaciones que se deben <strong>cumplir al mismo tiempo</strong>.</p>
+                <div class="example-box" style="margin-top:16px">
+                    <div class="ex-label">Ejemplo:</div>
+                    <div class="system-container">
+                        <div class="system-brace">{</div>
+                        <div class="system-eqs">
+                            <div class="system-eq">x + y = 5</div>
+                            <div class="system-eq">x − y = 1</div>
+                        </div>
+                    </div>
+                    <p style="text-align:center;margin:6px 0;color:#555;font-size:1.05em">Buscamos el par ordenado
+                        <strong>(x, y)</strong> que satisface <strong>ambas</strong> ecuaciones.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- S4: Interpretacion Grafica -->
+        <div class="slide">
+            <span class="emoji-big">📈</span>
+            <h2>Interpretación Gráfica</h2>
+            <div class="card">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 20px;">
+                    <div class="system-eqs"
+                        style="font-family: 'Courier New', monospace; font-size: 1.2em; border-left: 4px solid var(--azul); padding-left: 10px;">
+                        <div style="color: var(--naranja); font-weight: bold;">x + y = 5</div>
+                        <div style="color: #6a1b9a; font-weight: bold;">x − y = 1</div>
+                    </div>
+                </div>
+                <div class="svg-container"
+                    style="background:var(--blanco); border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.05); border: 1px solid #ddd;">
+                    <svg width="320" height="320" viewBox="0 0 320 320">
+                        <defs>
+                            <marker id="arrow-axisX" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6"
+                                markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#333" />
+                            </marker>
+                            <marker id="arrow-axisY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6"
+                                markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#333" />
+                            </marker>
+                        </defs>
+                        <!-- Cuadrícula -->
+                        <g stroke="#e0e0e0" stroke-width="1">
+                            <line x1="0" y1="0" x2="320" y2="0" />
+                            <line x1="0" y1="40" x2="320" y2="40" />
+                            <line x1="0" y1="80" x2="320" y2="80" />
+                            <line x1="0" y1="120" x2="320" y2="120" />
+                            <line x1="0" y1="160" x2="320" y2="160" />
+                            <line x1="0" y1="200" x2="320" y2="200" />
+                            <line x1="0" y1="240" x2="320" y2="240" />
+                            <line x1="0" y1="280" x2="320" y2="280" />
+                            <line x1="0" y1="320" x2="320" y2="320" />
+
+                            <line x1="0" y1="0" x2="0" y2="320" />
+                            <line x1="40" y1="0" x2="40" y2="320" />
+                            <line x1="80" y1="0" x2="80" y2="320" />
+                            <line x1="120" y1="0" x2="120" y2="320" />
+                            <line x1="160" y1="0" x2="160" y2="320" />
+                            <line x1="200" y1="0" x2="200" y2="320" />
+                            <line x1="240" y1="0" x2="240" y2="320" />
+                            <line x1="280" y1="0" x2="280" y2="320" />
+                            <line x1="320" y1="0" x2="320" y2="320" />
+                        </g>
+                        <!-- Ejes -->
+                        <line x1="0" y1="240" x2="315" y2="240" stroke="#333" stroke-width="2"
+                            marker-end="url(#arrow-axisX)" />
+                        <line x1="80" y1="320" x2="80" y2="5" stroke="#333" stroke-width="2"
+                            marker-end="url(#arrow-axisY)" />
+                        <text x="310" y="230" font-size="16" fill="#333" font-family="sans-serif"
+                            font-weight="bold">x</text>
+                        <text x="65" y="15" font-size="16" fill="#333" font-family="sans-serif"
+                            font-weight="bold">y</text>
+
+                        <!-- Marcas -->
+                        <text x="200" y="258" font-size="14" fill="#333" font-family="sans-serif"
+                            text-anchor="middle">3</text>
+                        <text x="70" y="165" font-size="14" fill="#333" font-family="sans-serif"
+                            text-anchor="end">2</text>
+
+                        <!-- Rectas -->
+                        <line x1="40" y1="0" x2="320" y2="280" stroke="#db6015" stroke-width="4" />
+                        <line x1="40" y1="320" x2="320" y2="40" stroke="#6a1b9a" stroke-width="4" />
+
+                        <!-- Intersección -->
+                        <circle cx="200" cy="160" r="6" fill="#244b5a" />
+                        <text x="200" y="195" font-size="16" font-weight="bold" fill="#244b5a" font-family="sans-serif"
+                            text-anchor="middle">(3, 2)</text>
+                    </svg>
+                </div>
+                <div class="hl-blue" style="margin-top:10px; padding: 12px 20px;">Ese punto de intersección es la
+                    <strong>solución</strong>.
+                </div>
+            </div>
+        </div>
+
+        <!-- S5: Intro metodos -->
+        <div class="slide">
+            <div class="card" style="text-align:center; padding: 60px 40px;">
+                <h1 style="color:var(--naranja); font-size: 2.5em;">Métodos para Resolver Sistemas</h1>
+                <p style="font-size: 1.25em; margin-top: 20px;">Ya sabemos que resolverlo significa hallar el punto de
+                    cruce.</p>
+                <p style="font-size: 1.25em; margin-top: 10px;">Ahora aprenderemos <strong>4 métodos
+                        algebraicos</strong> para calcular ese punto exacto sin necesidad de graficar.</p>
+            </div>
+        </div>
+
+        <!-- S6: Método de Sustitución -->
+        <div class="slide">
+            <span class="emoji-big">🔁</span>
+            <h2>Método de Sustitución</h2>
+            <div class="card">
+                <div class="system-container" style="margin-top: 0; margin-bottom: 8px;">
+                    <div class="system-brace">{</div>
+                    <div class="system-eqs">
+                        <div class="system-eq">x + y = 5</div>
+                        <div class="system-eq">x − y = 1</div>
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 1: Enumerar las ecuaciones</div>
+                    <div class="step-eq">① x + y = 5</div>
+                    <div class="step-eq">② x − y = 1</div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 2: Despejar una variable de cualquier ecuación
+                    </div>
+                    <div class="step-eq">x = 5 − y &nbsp; <span style="color:var(--naranja)">③</span></div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 3: Sustituir en la otra ecuación y resolver
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:4px; align-items:center;">
+                        <div class="step-eq" style="text-align:right">(5 − y) − y</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">1</div>
+                        <div class="step-eq" style="text-align:right">5 − 2y</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">1</div>
+                        <div class="step-eq" style="text-align:right">2y</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">4 &nbsp; ➜ &nbsp; <span
+                                style="color:var(--naranja)">y = 2</span></div>
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 4: Encontrar la otra variable utilizando la
+                        ecuación ③</div>
+                    <div style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:4px; align-items:center;">
+                        <div class="step-eq" style="text-align:right">x</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">5 − (2)</div>
+                        <div class="step-eq" style="text-align:right; color:var(--naranja)">x</div>
+                        <div class="step-eq" style="margin:0 8px; color:var(--naranja)">=</div>
+                        <div class="step-eq" style="text-align:left; color:var(--naranja)">3</div>
+                    </div>
+                </div>
+
+                <div style="text-align:center;">
+                    <div class="final-solution" style="margin-top: 5px;">Solución: (x, y) = (3, 2)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- S7: Método de Igualación -->
+        <div class="slide">
+            <span class="emoji-big">⚖️</span>
+            <h2>Método de Igualación</h2>
+            <div class="card">
+                <div class="system-container" style="margin-top: 0; margin-bottom: 8px;">
+                    <div class="system-brace">{</div>
+                    <div class="system-eqs">
+                        <div class="system-eq">2x + y = 7</div>
+                        <div class="system-eq">x − y = 2</div>
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 1: Enumerar las ecuaciones</div>
+                    <div class="step-eq" style="font-size:1.1em">① 2x + y = 7</div>
+                    <div class="step-eq" style="font-size:1.1em">② x − y = 2</div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 2: Despejar la misma variable de ambas
+                        ecuaciones
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:4px; align-items:center;">
+                        <div class="step-eq" style="text-align:right">y</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">7 − 2x &nbsp; <span
+                                style="color:var(--naranja)">③</span></div>
+                        <div class="step-eq" style="text-align:right">y</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">x − 2 &nbsp; <span
+                                style="color:var(--naranja)">④</span></div>
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 3: Igualar las ecuaciones ③ y ④ luego resolver
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:4px; align-items:center;">
+                        <div class="step-eq" style="text-align:right">7 − 2x</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">x − 2</div>
+                        <div class="step-eq" style="text-align:right">7 + 2</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">x + 2x</div>
+                        <div class="step-eq" style="text-align:right">9</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">3x &nbsp; ➜ &nbsp; <span
+                                style="color:var(--naranja)">x = 3</span></div>
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 4: Sustituir el valor obtenido en la ecuación ③
+                        o ④</div>
+                    <div style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:4px; align-items:center;">
+                        <div class="step-eq" style="text-align:right">y</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">(3) − 2</div>
+                        <div class="step-eq" style="text-align:right; color:var(--naranja)">y</div>
+                        <div class="step-eq" style="margin:0 8px; color:var(--naranja)">=</div>
+                        <div class="step-eq" style="text-align:left; color:var(--naranja)">1</div>
+                    </div>
+                </div>
+
+                <div style="text-align:center;">
+                    <div class="final-solution" style="margin-top: 5px;">Solución: (x, y) = (3, 1)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- S8: Método de Eliminación -->
+        <div class="slide">
+            <span class="emoji-big">➖</span>
+            <h2>Método de Eliminación (Reducción)</h2>
+            <div class="card">
+                <div class="system-container" style="margin-top: 0; margin-bottom: 8px;">
+                    <div class="system-brace">{</div>
+                    <div class="system-eqs">
+                        <div class="system-eq">x + y = 6</div>
+                        <div class="system-eq">x − y = 2</div>
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 1: Enumerar las ecuaciones</div>
+                    <div class="step-eq" style="font-size:1.1em">① x + y = 6</div>
+                    <div class="step-eq" style="font-size:1.1em">② x − y = 2</div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 2: Sumar ambas ecuaciones hacia abajo</div>
+                    <div
+                        style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:4px; align-items:center; width:fit-content; margin:0 auto; font-family:'Courier New', monospace; font-size:1.2em; font-weight:bold; color:var(--azul);">
+                        <div style="text-align:right">x + y</div>
+                        <div style="margin:0 8px">=</div>
+                        <div style="text-align:left">6</div>
+
+                        <div style="display:flex; justify-content:space-between; width:100%;">
+                            <span style="margin-right:16px;">+</span>
+                            <span>x − y</span>
+                        </div>
+                        <div style="margin:0 8px">=</div>
+                        <div style="text-align:left">2</div>
+
+                        <div style="grid-column: 1 / -1; border-top: 2px solid var(--azul); margin: 4px 0;"></div>
+
+                        <div class="step-eq" style="text-align:right">2x</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">8</div>
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 3: Resolver la variable que quedó</div>
+                    <div style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:4px; align-items:center;">
+                        <div class="step-eq" style="text-align:right">x</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">8 / 2</div>
+                        <div class="step-eq" style="text-align:right; color:var(--naranja)">x</div>
+                        <div class="step-eq" style="margin:0 8px; color:var(--naranja)">=</div>
+                        <div class="step-eq" style="text-align:left; color:var(--naranja)">4</div>
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 8px; padding: 10px 20px;">
+                    <div class="step-title" style="font-size: 1em;">Paso 4: Sustituir en cualquier ecuación inicial (ej.
+                        ①)</div>
+                    <div style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:4px; align-items:center;">
+                        <div class="step-eq" style="text-align:right">(4) + y</div>
+                        <div class="step-eq" style="margin:0 8px">=</div>
+                        <div class="step-eq" style="text-align:left">6</div>
+                        <div class="step-eq" style="text-align:right; color:var(--naranja)">y</div>
+                        <div class="step-eq" style="margin:0 8px; color:var(--naranja)">=</div>
+                        <div class="step-eq" style="text-align:left; color:var(--naranja)">2</div>
+                    </div>
+                </div>
+
+                <div style="text-align:center;">
+                    <div class="final-solution" style="margin-top: 5px;">Solución: (x, y) = (4, 2)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- S9: Método de Determinantes -->
+        <div class="slide">
+            <span class="emoji-big">🔢</span>
+            <h2>Método de Determinantes (Cramer)</h2>
+            <div class="card" style="padding: 24px 30px;">
+                <div class="system-container" style="margin-top: 0; padding: 10px 20px;">
+                    <div class="system-brace">{</div>
+                    <div class="system-eqs" style="font-weight:normal;">
+                        <div class="system-eq"><b>2</b>x + <b>1</b>y = <b>5</b></div>
+                        <div class="system-eq">&nbsp;<b>1</b>x − <b>1</b>y = <b>1</b></div>
+                    </div>
+                </div>
+
+                <div
+                    style="display:flex; flex-direction:column; gap:16px; font-family:'Segoe UI', Tahoma, sans-serif; font-size:1.15em; margin: 20px auto; color: var(--azul);">
+
+                    <!-- ΔS -->
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <div style="font-weight:bold; min-width:40px; text-align:right;">ΔS =</div>
+                        <div
+                            style="display: flex; align-items: center; border-left: 2px solid var(--azul); border-right: 2px solid var(--azul); padding: 4px 10px; position: relative;">
+                            <div
+                                style="display: grid; grid-template-columns: 35px 35px; row-gap: 15px; text-align: center; font-weight:bold;">
+                                <div>2</div>
+                                <div>1</div>
+                                <div>1</div>
+                                <div>-1</div>
+                            </div>
+                            <svg width="40" height="40"
+                                style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;">
+                                <defs>
+                                    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6"
+                                        markerHeight="6" orient="auto">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#e60000" />
+                                    </marker>
+                                    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6"
+                                        markerHeight="6" orient="auto">
+                                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#00aa00" />
+                                    </marker>
+                                </defs>
+                                <line x1="5" y1="5" x2="35" y2="35" stroke="#e60000" stroke-width="2"
+                                    marker-end="url(#arrowRed)" />
+                                <line x1="5" y1="35" x2="35" y2="5" stroke="#00aa00" stroke-width="2"
+                                    marker-end="url(#arrowGreen)" />
+                            </svg>
+                        </div>
+                        <div style="white-space:nowrap;">= 2 * (-1) - (1 * 1) =</div>
+                        <div
+                            style="border: 2px solid #e60000; padding: 4px 12px; font-weight:bold; color:#000; background:#fff;">
+                            -3</div>
+                    </div>
+
+                    <!-- ΔX -->
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <div style="font-weight:bold; min-width:40px; text-align:right;">ΔX =</div>
+                        <div
+                            style="display: flex; align-items: center; border-left: 2px solid var(--azul); border-right: 2px solid var(--azul); padding: 4px 10px; position: relative;">
+                            <div
+                                style="display: grid; grid-template-columns: 35px 35px; row-gap: 15px; text-align: center; font-weight:bold;">
+                                <div>5</div>
+                                <div>1</div>
+                                <div>1</div>
+                                <div>-1</div>
+                            </div>
+                            <svg width="40" height="40"
+                                style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;">
+                                <line x1="5" y1="5" x2="35" y2="35" stroke="#e60000" stroke-width="2"
+                                    marker-end="url(#arrowRed)" />
+                                <line x1="5" y1="35" x2="35" y2="5" stroke="#00aa00" stroke-width="2"
+                                    marker-end="url(#arrowGreen)" />
+                            </svg>
+                        </div>
+                        <div style="white-space:nowrap;">= 5 * (-1) - (1 * 1) =</div>
+                        <div
+                            style="border: 2px solid #e60000; padding: 4px 12px; font-weight:bold; color:#000; background:#fff;">
+                            -6</div>
+                    </div>
+
+                    <!-- ΔY -->
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <div style="font-weight:bold; min-width:40px; text-align:right;">ΔY =</div>
+                        <div
+                            style="display: flex; align-items: center; border-left: 2px solid var(--azul); border-right: 2px solid var(--azul); padding: 4px 10px; position: relative;">
+                            <div
+                                style="display: grid; grid-template-columns: 35px 35px; row-gap: 15px; text-align: center; font-weight:bold;">
+                                <div>2</div>
+                                <div>5</div>
+                                <div>1</div>
+                                <div>1</div>
+                            </div>
+                            <svg width="40" height="40"
+                                style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;">
+                                <line x1="5" y1="5" x2="35" y2="35" stroke="#e60000" stroke-width="2"
+                                    marker-end="url(#arrowRed)" />
+                                <line x1="5" y1="35" x2="35" y2="5" stroke="#00aa00" stroke-width="2"
+                                    marker-end="url(#arrowGreen)" />
+                            </svg>
+                        </div>
+                        <div style="white-space:nowrap;">= 2 * 1 - (5 * 1) =</div>
+                        <div
+                            style="border: 2px solid #e60000; padding: 4px 12px; font-weight:bold; color:#000; background:#fff;">
+                            -3</div>
+                    </div>
+
+                </div>
+
+                <div style="text-align:center; margin-top: 10px;">
+                    <div class="final-solution"
+                        style="padding: 10px 24px; font-size: 1.1em; border: 2px solid var(--naranja); background: #fff8f0; color: var(--azul);">
+                        x = ΔX / ΔS = -6 / -3 = <span
+                            style="font-size: 1.3em; color:var(--naranja); font-weight:bold;">2</span><br>
+                        y = ΔY / ΔS = -3 / -3 = <span
+                            style="font-size: 1.3em; color:var(--naranja); font-weight:bold;">1</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- S10: Actividad de comprensión -->
+        <div class="slide">
+            <span class="emoji-big anim-pulse">📝</span>
+            <h2>Actividad de Comprensión</h2>
+            <div class="qbox">
+                <div class="q-item">
+                    <div class="q-text">1. ¿Qué representa la solución (x, y) de un sistema en el plano cartesiano?
+                    </div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'q1',false)">a) El punto de origen de las
+                            rectas</button>
+                        <button class="q-btn" onclick="checkQ(this,'q1',true)">b) El punto exacto donde las rectas se
+                            intersectan</button>
+                        <button class="q-btn" onclick="checkQ(this,'q1',false)">c) La distancia entre las dos
+                            rectas</button>
+                    </div>
+                    <div class="q-fb" id="q1_fb"></div>
+                    <button class="retry" id="q1_retry" onclick="retryQ('q1')">🔄 Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="q-text">2. En un sistema donde x + y = 4 y x = 2, ¿cuál es el valor de y?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'q2',false)">a) y = 4</button>
+                        <button class="q-btn" onclick="checkQ(this,'q2',false)">b) y = 0</button>
+                        <button class="q-btn" onclick="checkQ(this,'q2',true)">c) y = 2</button>
+                    </div>
+                    <div class="q-fb" id="q2_fb"></div>
+                    <button class="retry" id="q2_retry" onclick="retryQ('q2')">🔄 Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="q-text">3. ¿Qué método de resolución utiliza el cálculo con diagonales cruzadas
+                        (matrices)?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'q3',false)">a) Eliminación (Reducción)</button>
+                        <button class="q-btn" onclick="checkQ(this,'q3',false)">b) Igualación</button>
+                        <button class="q-btn" onclick="checkQ(this,'q3',true)">c) Determinantes (Cramer)</button>
+                    </div>
+                    <div class="q-fb" id="q3_fb"></div>
+                    <button class="retry" id="q3_retry" onclick="retryQ('q3')">🔄 Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="q-text">4. En el método de eliminación, ¿cuál es el objetivo al sumar o restar las
+                        ecuaciones?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'q4',false)">a) Encontrar el área entre las
+                            rectas</button>
+                        <button class="q-btn" onclick="checkQ(this,'q4',true)">b) Eliminar una variable para poder
+                            resolver la otra</button>
+                        <button class="q-btn" onclick="checkQ(this,'q4',false)">c) Despejar "x" y "y" al mismo
+                            tiempo</button>
+                    </div>
+                    <div class="q-fb" id="q4_fb"></div>
+                    <button class="retry" id="q4_retry" onclick="retryQ('q4')">🔄 Reintentar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- S11: Juego -->
+        <div class="slide">
+            <span class="emoji-big anim-pulse">🕵️‍♂️</span>
+            <h2>Juego: Detective Algebraico</h2>
+            <p style="margin-bottom:12px;font-size:1em;color:#555">Selecciona el método más directo analizando cómo está
+                acomodado el sistema.</p>
+            <div class="qbox">
+                <div class="q-item">
+                    <div class="system-container" style="margin:0 auto 10px; font-size:1.1em; padding: 6px 12px;">
+                        <div class="system-brace">{</div>
+                        <div class="system-eqs">
+                            <div class="system-eq">3x + 2y = 12</div>
+                            <div class="system-eq">5x - 2y = 4</div>
+                        </div>
+                    </div>
+                    <div class="q-text" style="font-size: 1em;">Las ecuaciones están alineadas y notas un "+2y" y un
+                        "-2y". ¿Qué método te permite resolverlo más rápido cancelando "y"?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'j3',false)">Sustitución</button>
+                        <button class="q-btn" onclick="checkQ(this,'j3',true)">Eliminación</button>
+                        <button class="q-btn" onclick="checkQ(this,'j3',false)">Determinantes</button>
+                    </div>
+                    <div class="q-fb" id="j3_fb"></div>
+                    <button class="retry" id="j3_retry" onclick="retryQ('j3')">🔄 Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="system-container" style="margin:0 auto 10px; font-size:1.1em; padding: 6px 12px;">
+                        <div class="system-brace">{</div>
+                        <div class="system-eqs">
+                            <div class="system-eq">y = 5x - 1</div>
+                            <div class="system-eq">y = 2x + 8</div>
+                        </div>
+                    </div>
+                    <div class="q-text" style="font-size: 1em;">La misma variable (y) está despejada en AMBAS
+                        ecuaciones. ¿Qué método usas?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'j2',false)">Sustitución</button>
+                        <button class="q-btn" onclick="checkQ(this,'j2',false)">Eliminación</button>
+                        <button class="q-btn" onclick="checkQ(this,'j2',true)">Igualación</button>
+                    </div>
+                    <div class="q-fb" id="j2_fb"></div>
+                    <button class="retry" id="j2_retry" onclick="retryQ('j2')">🔄 Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="system-container" style="margin:0 auto 10px; font-size:1.1em; padding: 6px 12px;">
+                        <div class="system-brace">{</div>
+                        <div class="system-eqs" style="font-weight:normal;">
+                            <div class="system-eq"><b>4</b>x + <b>7</b>y = <b>11</b></div>
+                            <div class="system-eq"><b>3</b>x − <b>5</b>y = <b>-2</b></div>
+                        </div>
+                    </div>
+                    <div class="q-text" style="font-size: 1em;">Quieres usar solo los coeficientes (números)
+                        multiplicando en diagonal sin despejar letras. ¿Qué método eliges?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'j4',false)">Igualación</button>
+                        <button class="q-btn" onclick="checkQ(this,'j4',false)">Eliminación</button>
+                        <button class="q-btn" onclick="checkQ(this,'j4',true)">Determinantes (Cramer)</button>
+                    </div>
+                    <div class="q-fb" id="j4_fb"></div>
+                    <button class="retry" id="j4_retry" onclick="retryQ('j4')">🔄 Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="system-container" style="margin:0 auto 10px; font-size:1.1em; padding: 6px 12px;">
+                        <div class="system-brace">{</div>
+                        <div class="system-eqs">
+                            <div class="system-eq">y = 3x + 2</div>
+                            <div class="system-eq">2x + 4y = 10</div>
+                        </div>
+                    </div>
+                    <div class="q-text" style="font-size: 1em;">La variable "y" ya está despejada sola en la primera
+                        ecuación. ¿Qué método es ideal?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'j1',true)">Sustitución</button>
+                        <button class="q-btn" onclick="checkQ(this,'j1',false)">Eliminación</button>
+                        <button class="q-btn" onclick="checkQ(this,'j1',false)">Igualación</button>
+                    </div>
+                    <div class="q-fb" id="j1_fb"></div>
+                    <button class="retry" id="j1_retry" onclick="retryQ('j1')">🔄 Reintentar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- S12: Aplicacion 1 -->
+        <div class="slide">
+            <span class="emoji-big">🛒</span>
+            <h2>Aplicación Práctica (1/2)</h2>
+            <div class="card">
+                <p style="font-size:1.15em; margin-bottom:16px; color:var(--azul);">En la cafetería:</p>
+                <div style="display:flex; justify-content:center; gap:20px; font-size:1.1em; margin-bottom: 24px;">
+                    <div
+                        style="background:var(--bg); padding:16px; border-radius:12px; border-left:4px solid var(--naranja);">
+                        <strong>Ana compró:</strong><br>
+                        1 jugo y 1 pan por Q15
+                    </div>
+                    <div
+                        style="background:var(--bg); padding:16px; border-radius:12px; border-left:4px solid var(--naranja);">
+                        <strong>Luis compró:</strong><br>
+                        2 jugos y 1 pan por Q25
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 20px;">
+                    <h3 style="text-align:left; font-size:1.1em; margin-bottom:8px;">Paso 1: Definir las variables</h3>
+                    <div style="display:flex; justify-content:center; gap:40px; font-size: 1.1em; color:#333;">
+                        <div><span style="color:var(--naranja); font-weight:bold;">x</span> = Precio de 1 jugo</div>
+                        <div><span style="color:var(--naranja); font-weight:bold;">y</span> = Precio de 1 pan</div>
+                    </div>
+                </div>
+
+                <div class="step-container" style="margin-bottom: 0;">
+                    <h3 style="text-align:left; font-size:1.1em; margin-bottom:8px;">Paso 2: Plantear el sistema de
+                        ecuaciones</h3>
+                    <div class="system-container" style="margin: 10px auto;">
+                        <div class="system-brace">{</div>
+                        <div class="system-eqs">
+                            <div class="system-eq">&nbsp;x + y = 15 &nbsp; <span
+                                    style="color:#666; font-weight:normal; font-size:0.9em;">(Ecuación de Ana)</span>
+                            </div>
+                            <div class="system-eq">2x + y = 25 &nbsp; <span
+                                    style="color:#666; font-weight:normal; font-size:0.9em;">(Ecuación de Luis)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p style="font-size:1em; color:#555; text-align:center; margin-top: 10px;">¡El sistema está listo!
+                        Ambos tienen "+y". El método de <b>Eliminación</b> será el más rápido si restamos las
+                        ecuaciones.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- S12b: Aplicacion 2 -->
+        <div class="slide">
+            <span class="emoji-big">🧮</span>
+            <h2>Aplicación Práctica (2/2)</h2>
+            <div class="card">
+
+                <div
+                    style="display: flex; gap: 20px; align-items: stretch; justify-content: center; text-align:left; margin-bottom: 20px;">
+
+                    <div class="step-container" style="margin-bottom: 0; padding: 14px 20px; flex: 1;">
+                        <div class="step-title" style="font-size: 1em;">Paso 3: Eliminar "y" restando hacia abajo</div>
+                        <p style="font-size:0.9em; color:#555; margin-bottom: 8px;">Acomodamos la Ecuación 2 arriba para
+                            que el resultado sea positivo:</p>
+                        <div
+                            style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:4px; align-items:center; width:fit-content; margin:0 auto; font-family:'Courier New', monospace; font-size:1.2em; font-weight:bold; color:var(--azul);">
+                            <div style="text-align:right">2x + y</div>
+                            <div style="margin:0 8px">=</div>
+                            <div style="text-align:left">25</div>
+
+                            <div style="display:flex; justify-content:space-between; width:100%;">
+                                <span style="margin-right:16px; color:#e60000;">(-)</span>
+                                <span>x + y</span>
+                            </div>
+                            <div style="margin:0 8px">=</div>
+                            <div style="text-align:left">15</div>
+
+                            <div style="grid-column: 1 / -1; border-top: 2px solid var(--azul); margin: 4px 0;"></div>
+
+                            <div class="step-eq" style="text-align:right; color:var(--naranja);">x</div>
+                            <div class="step-eq" style="margin:0 8px; color:var(--naranja);">=</div>
+                            <div class="step-eq" style="text-align:left; color:var(--naranja);">10</div>
+                        </div>
+                        <p style="font-size:0.9em; color:#555; margin-top: 8px; text-align:center;">Ya sabemos que <b>x
+                                = 10</b> (Precio del jugo)</p>
+                    </div>
+
+                    <div class="step-container"
+                        style="margin-bottom: 0; padding: 14px 20px; flex: 1; border-left-color: var(--naranja);">
+                        <div class="step-title" style="font-size: 1em;">Paso 4: Sustituir para encontrar "y"</div>
+                        <p style="font-size:0.9em; color:#555; margin-bottom: 8px;">Sustituimos x=10 en la Ecuación de
+                            Ana:</p>
+
+                        <div
+                            style="display:grid; grid-template-columns:1fr auto 1fr; row-gap:6px; align-items:center; width:fit-content; margin:10px auto; font-family:'Courier New', monospace; font-size:1.2em; font-weight:bold; color:var(--azul);">
+                            <div style="text-align:right"><span style="color:var(--naranja);">(10)</span> + y</div>
+                            <div style="margin:0 8px">=</div>
+                            <div style="text-align:left">15</div>
+
+                            <div style="text-align:right">y</div>
+                            <div style="margin:0 8px">=</div>
+                            <div style="text-align:left">15 - 10</div>
+
+                            <div style="text-align:right; color:var(--naranja);">y</div>
+                            <div style="margin:0 8px; color:var(--naranja);">=</div>
+                            <div style="text-align:left; color:var(--naranja);">5</div>
+                        </div>
+                        <p style="font-size:0.9em; color:#555; margin-top: 8px; text-align:center;">Ya sabemos que <b>y
+                                = 5</b> (Precio del pan)</p>
+                    </div>
+
+                </div>
+
+                <div style="text-align:center;">
+                    <div class="final-solution" style="padding: 12px 30px; border-width: 3px;">
+                        Solución final: 1 Jugo = Q10 &nbsp;|&nbsp; 1 Pan = Q5
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- S13: Repaso / Metacognición -->
+        <div class="slide">
+            <span class="emoji-big anim-float">🤔</span>
+            <h2>Repaso Final y Metacognición</h2>
+            <div class="card" style="text-align:left">
+                <h3 style="text-align:center; font-size:1.4em;">Reflexiona sobre tu aprendizaje:</h3>
+                <ul class="meta-list" style="margin-top:24px">
+                    <li><span class="ic">🧐</span> ¿Qué método me resulta <strong>más fácil</strong> de usar?</li>
+                    <li><span class="ic">⚠️</span> ¿En qué pasos algrebraicos suelo cometer más <strong>errores de
+                            signos</strong>?</li>
+                    <li><span class="ic">✅</span> ¿Cómo puedo comprobar mi solución?</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- S14: Cierre -->
+        <div class="slide">
+            <div class="card"
+                style="background:linear-gradient(135deg,var(--azul),#1a6b8a);color:#fff;text-align:center;padding:44px">
+                <span class="emoji-big anim-pulse" style="font-size:4em">🏆</span>
+                <h1 style="color:#fff;margin-top:10px">¡Excelente trabajo!</h1>
+                <div class="svg-container" style="margin:16px auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));">
+                    <svg width="150" height="150" viewBox="-4 -4 8 8">
+                        <line x1="2" y1="-3" x2="-3" y2="2" stroke="#db6015" stroke-width="0.3" />
+                        <line x1="-3" y1="-3" x2="3" y2="3" stroke="#f7be00" stroke-width="0.3" />
+                        <circle cx="-0.5" cy="-0.5" r="0.6" fill="#fff" />
+                        <path d="M -0.8 -0.5 L -0.6 -0.1 L -0.2 -0.8" stroke="#244b5a" stroke-width="0.2" fill="none" />
+                    </svg>
+                </div>
+                <p
+                    style="color:rgba(255,255,255,.95);font-size:1.2em;margin-top:14px;max-width:500px;margin-left:auto;margin-right:auto;font-style:italic;">
+                    "El álgebra es el idioma invisible del universo. Hoy has dominado el arte de cruzar variables para
+                    descubrir verdades exactas. ¡Tu mente lógica no tiene límites!"</p>
+                <div
+                    style="margin-top:24px;padding:12px 28px;background:var(--amarillo);color:var(--azul);border-radius:14px;font-weight:700;font-size:1.1em;display:inline-block">
+                    COLEGIO ESCOLARIS — ¡SIGUE ADELANTE!</div>
+            </div>
+        </div>
+
+    </div>
+
+    <button class="nav-arrow nav-left" id="prevBtn" onclick="go(-1)" disabled>◀</button>
+    <button class="nav-arrow nav-right" id="nextBtn" onclick="go(1)">▶</button>
+    <div class="progress-bar" id="progBar"></div>
+    <div class="slide-num" id="slideNum"></div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        let cur = 0;
+        function go(d) {
+            const n = cur + d;
+            if (n < 0 || n >= slides.length) return;
+            slides[cur].classList.remove('active');
+            slides[cur].classList.add(d > 0 ? 'exit-left' : 'exit-right');
+            setTimeout(function () { slides[cur - d] && slides[cur - d].classList.remove('exit-left', 'exit-right') }, 500);
+            cur = n;
+            slides[cur].classList.remove('exit-left', 'exit-right');
+            slides[cur].classList.add('active');
+            slides[cur].scrollTop = 0;
+            upNav();
+        }
+        function upNav() {
+            document.getElementById('prevBtn').disabled = cur === 0;
+            document.getElementById('nextBtn').disabled = cur === slides.length - 1;
+            document.getElementById('progBar').style.width = (cur / (slides.length - 1) * 100) + '%';
+            document.getElementById('slideNum').textContent = (cur + 1) + ' / ' + slides.length;
+        }
+        upNav();
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+            if (e.key === 'ArrowLeft') go(-1);
+        });
+        function checkQ(btn, id, ok) {
+            var fb = document.getElementById(id + '_fb');
+            var rt = document.getElementById(id + '_retry');
+            var btns = btn.parentElement.querySelectorAll('.q-btn');
+            btns.forEach(function (b) { b.disabled = true; });
+            if (ok) {
+                btn.classList.add('ok');
+                fb.textContent = '✅ ¡Correcto! ¡Muy bien!';
+                fb.className = 'q-fb show good';
+            } else {
+                btn.classList.add('no');
+                fb.textContent = '❌ Incorrecto. ¡Inténtalo de nuevo!';
+                fb.className = 'q-fb show bad';
+                rt.style.display = 'block';
+            }
+        }
+        function retryQ(id) {
+            var fb = document.getElementById(id + '_fb');
+            var rt = document.getElementById(id + '_retry');
+            var item = fb.closest('.q-item');
+            var btns = item.querySelectorAll('.q-btn');
+            btns.forEach(function (b) { b.disabled = false; b.classList.remove('ok', 'no'); });
+            fb.className = 'q-fb'; fb.textContent = ''; rt.style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>
